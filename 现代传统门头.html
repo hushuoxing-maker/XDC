@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>古月AI智能体现代中式餐饮门头生成器（安全代理版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif}
+body{
+  background: url("bg.jpg") no-repeat center center fixed;
+  background-size: cover;
+  padding:20px 0 60px;
+}
+.head{
+  background:linear-gradient(90deg,#2D4A4A,#4A6161);
+  color:#fff;
+  text-align:center;
+  padding:30px 20px;
+  border-radius:0 0 16px 16px;
+  margin-bottom:24px;
+}
+.card{
+  max-width:760px;
+  margin:0 auto 24px;
+  background:rgba(255,255,255,0.95);
+  border-radius:14px;
+  padding:24px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.06);
+}
+.label{
+  font-size:15px;color:#333;margin-bottom:8px
+}
+input{
+  width:100%;
+  padding:12px 14px;
+  border:1px solid #e0e0e0;
+  border-radius:8px;
+  font-size:15px;
+  margin-bottom:12px
+}
+.btn{
+  width:100%;
+  padding:14px;
+  background:#2D4A4A;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+  transition:opacity 0.2s
+}
+.btn:hover{opacity:0.85}
+.btn:disabled{background:#999;cursor:not-allowed}
+#result{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 16px
+}
+.item{
+  background:#fff;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:12px;
+  border-left:4px solid #2D4A4A;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04)
+}
+.item-text{
+  font-size:14px;
+  line-height:1.6;
+  color:#222;
+  word-break:break-word;
+}
+.copy{
+  margin-top:8px;
+  padding:6px 10px;
+  background:#2D4A4A;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  font-size:12px;
+  cursor:pointer;
+  transition:opacity 0.2s
+}
+.copy:hover{opacity:0.85}
+.copy.done{
+  background:#999;
+  color:#fff;
+  cursor:default
+}
+.download{
+  margin-top:12px;
+  padding:10px;
+  background:#4A6161;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-size:14px;
+  cursor:pointer;
+  transition:opacity 0.2s
+}
+.download:hover{opacity:0.85}
+</style>
+</head>
+<body>
+
+<div class="head">
+<h1>古月AI智能体现代中式餐饮门头生成器（安全代理版）</h1>
+<p>现代结构 + 传统气质 · 耐看、有烟火气、可落地（20条版）</p>
+</div>
+
+<div class="card">
+<div class="label">行业（如：中餐、小吃、面馆、地方菜）</div>
+<input id="trade" placeholder="例如：川味小吃">
+
+<div class="label">店铺名称（品牌名）</div>
+<input id="name" placeholder="例如：老灶坊">
+
+<div class="label">卖点/广告语</div>
+<input id="slogan" placeholder="例如：现炒现卖 市井烟火">
+
+<div class="label">风格关键词</div>
+<input id="style" placeholder="例如：现代中式、温润、稳重、耐看">
+
+<button class="btn" id="go" onclick="run()">生成20组门头提示词</button>
+<button class="download" id="download" onclick="downloadTxt()">下载全部提示词</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+// -------------------- 核心变量 --------------------
+let lastGenerated = [];
+let usedSet = new Set();
+
+// -------------------- 洗牌算法 --------------------
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// -------------------- 本地生成逻辑 --------------------
+function generateLocal(trade,name,slogan,style){
+  const materials = shuffle(["实色金属板","仿木肌理板","微水泥质感","艺术涂料","岩板饰面","铝板拉丝"]);
+  const colors = shuffle(["米白系","深灰系","瓦红系","原木色系","暖咖系","高级黑系"]);
+  const structure = shuffle(["悬浮结构","对称结构","极简块面结构","格栅结构","围合式结构"]);
+  const lights = shuffle(["暖白光","柔黄光","自然漫射光","隐藏灯带","洗墙灯"]);
+  const fonts = shuffle(["内敛发光字","金属立体字","黑体雕刻字","亚克力发光字","背发光字体"]);
+  const temperament = shuffle(["稳重耐看","东方雅致","轻奢克制","温润质感","市井烟火气"]);
+
+  const result=[];
+  usedSet.clear();
+  let index=0;
+
+  while(result.length<20 && index<200){
+    const line = `完整正立面展示，${trade}门头，品牌名${name}，广告语${slogan}，${style}风格，${structure[index%structure.length]}，${materials[index%materials.length]}，${colors[index%colors.length]}，${lights[index%lights.length]}，${fonts[index%fonts.length]}，${temperament[index%temperament.length]}，现代中式比例结构，低饱和高级配色，非摊位非夜市非临时结构，高清商业摄影效果图，可直接施工落地`;
+    if(!usedSet.has(line)){
+      usedSet.add(line);
+      result.push(line);
+    }
+    index++;
+  }
+  return result;
+}
+
+// -------------------- 显示生成结果 --------------------
+function show(arr){
+  const out = document.getElementById("result");
+  let html="";
+  arr.forEach((txt,i)=>{
+    html+=`<div class="item"><div class="item-text">${i+1}. ${txt}</div><button class="copy" data-text="${txt}" onclick="copy(this)">复制</button></div>`;
+  });
+  out.innerHTML=html;
+}
+
+// -------------------- 复制功能 --------------------
+function copy(btn){
+  const text = btn.dataset.text;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.classList.add("done");
+    btn.innerText="已复制";
+    setTimeout(()=>{btn.classList.remove("done");btn.innerText="复制"},1500);
+  });
+}
+
+// -------------------- 下载 TXT --------------------
+function downloadTxt(){
+  if(lastGenerated.length===0){alert("请先生成提示词");return;}
+  const blob = new Blob([lastGenerated.join("\n")], {type:"text/plain;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "门头提示词.txt";
+  link.click();
+}
+
+// -------------------- 主函数 --------------------
+async function run(){
+  const trade = document.getElementById("trade").value.trim();
+  const name = document.getElementById("name").value.trim();
+  const slogan = document.getElementById("slogan").value.trim();
+  const style = document.getElementById("style").value.trim();
+  const btn = document.getElementById("go");
+
+  if(!trade||!name||!slogan||!style){alert("请填完整");return}
+
+  btn.disabled=true;
+  btn.innerText="生成中…";
+
+  // 未来可替换为API调用
+  try{
+    const list = generateLocal(trade,name,slogan,style);
+    lastGenerated = list;
+    show(list);
+  }catch(err){
+    console.error(err);
+    alert("生成失败，请刷新重试");
+  }
+
+  btn.disabled=false;
+  btn.innerText="生成20组门头提示词";
+}
+</script>
+
+</body>
+</html>
